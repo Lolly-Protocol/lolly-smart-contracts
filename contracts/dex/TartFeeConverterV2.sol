@@ -37,15 +37,26 @@ contract TartFeeConverterV2 is Ownable, Pausable, ReentrancyGuard {
     address public rewardReceiver;
     uint256 public maxSlippageBps = 100;
     uint256 public minConvertAmount;
+    // Owner-set upper bound on the input size of a single configured-slippage convert call.
+    // 0 disables the cap. This bounds the notional an attacker can extract if they manage to
+    // sandwich a same-tx-quoted swap (whose minOut is derived from manipulable spot reserves).
+    uint256 public maxConvertPerCall;
 
     mapping(address => bool) public allowedInputToken;
     mapping(bytes32 => bool) public allowedPath;
+    // Keepers may call the same-tx-quote convert variants. Without this gate they
+    // were permissionless, and because minOut is derived from the manipulable
+    // spot reserves in the SAME tx, an attacker could sandwich the fee swap and
+    // skim the protocol-fee balance. Owner is always allowed.
+    mapping(address => bool) public isKeeper;
 
+    event KeeperUpdated(address indexed keeper, bool allowed);
     event RouterUpdated(address indexed router);
     event RewardConfigUpdated(address indexed rewardToken, address indexed rewardReceiver);
     event AllowedInputTokenUpdated(address indexed token, bool allowed);
     event AllowedPathUpdated(bytes32 indexed pathHash, address indexed inputToken, bool allowed);
     event RiskConfigUpdated(uint256 maxSlippageBps, uint256 minConvertAmount);
+    event MaxConvertPerCallUpdated(uint256 maxConvertPerCall);
     event Converted(address indexed inputToken, uint256 amountIn, uint256 minOut, address indexed rewardReceiver);
     event NativeConverted(uint256 amountIn, uint256 minOut, address indexed rewardReceiver);
     event RewardForwarded(uint256 amount, address indexed rewardReceiver);
@@ -101,8 +112,23 @@ contract TartFeeConverterV2 is Ownable, Pausable, ReentrancyGuard {
         emit RiskConfigUpdated(maxSlippageBps_, minConvertAmount_);
     }
 
+    function setMaxConvertPerCall(uint256 maxConvertPerCall_) external onlyOwner {
+        maxConvertPerCall = maxConvertPerCall_;
+        emit MaxConvertPerCallUpdated(maxConvertPerCall_);
+    }
+
     function pause() external onlyOwner { _pause(); }
     function unpause() external onlyOwner { _unpause(); }
+
+    function setKeeper(address keeper, bool allowed) external onlyOwner {
+        isKeeper[keeper] = allowed;
+        emit KeeperUpdated(keeper, allowed);
+    }
+
+    modifier onlyKeeperOrOwner() {
+        require(msg.sender == owner() || isKeeper[msg.sender], "Not keeper");
+        _;
+    }
 
     function preview(address inputToken, uint256 amountIn, address[] calldata path) external view returns (uint256 expectedOut, uint256 minOut) {
         _validatePath(inputToken, path);
@@ -119,9 +145,16 @@ contract TartFeeConverterV2 is Ownable, Pausable, ReentrancyGuard {
         emit Converted(inputToken, amountIn, minOut, rewardReceiver);
     }
 
-    function convertWithConfiguredSlippage(address inputToken, uint256 amountIn, address[] calldata path, uint256 deadline) external nonReentrant whenNotPaused {
+    /**
+     * @dev The minOut is derived from a SAME-TX getAmountsOut on manipulable spot reserves, so it is not
+     *      sandwich-proof on its own. maxConvertPerCall bounds the per-call notional. Before authorizing an
+     *      external keeper, prefer supplying an off-chain-signed minOut (e.g. TWAP/oracle bound) so the keeper
+     *      cannot pick the timing/price of the swap. The per-call cap is the on-chain backstop for that risk.
+     */
+    function convertWithConfiguredSlippage(address inputToken, uint256 amountIn, address[] calldata path, uint256 deadline) external onlyKeeperOrOwner nonReentrant whenNotPaused {
         require(allowedInputToken[inputToken], "Input not allowed");
         require(amountIn >= minConvertAmount, "Below threshold");
+        require(maxConvertPerCall == 0 || amountIn <= maxConvertPerCall, "Over per-call cap");
         _validatePath(inputToken, path);
         require(allowedPath[getPathHash(path)], "Path not allowed");
         uint[] memory amounts = router.getAmountsOut(amountIn, path);
@@ -130,10 +163,13 @@ contract TartFeeConverterV2 is Ownable, Pausable, ReentrancyGuard {
         emit Converted(inputToken, amountIn, minOut, rewardReceiver);
     }
 
-    function convertNativeWithConfiguredSlippage(uint256 amountIn, address[] calldata path, uint256 deadline) external nonReentrant whenNotPaused {
+    /// @dev See convertWithConfiguredSlippage: minOut is same-tx-quoted; maxConvertPerCall caps per-call notional
+    ///      and off-chain-signed minOut is recommended before authorizing external keepers.
+    function convertNativeWithConfiguredSlippage(uint256 amountIn, address[] calldata path, uint256 deadline) external onlyKeeperOrOwner nonReentrant whenNotPaused {
         require(allowedInputToken[WBNB], "Input not allowed");
         require(amountIn > 0 && amountIn <= address(this).balance, "Bad amount");
         require(amountIn >= minConvertAmount, "Below threshold");
+        require(maxConvertPerCall == 0 || amountIn <= maxConvertPerCall, "Over per-call cap");
         _validatePath(WBNB, path);
         require(allowedPath[getPathHash(path)], "Path not allowed");
 
@@ -169,6 +205,7 @@ contract TartFeeConverterV2 is Ownable, Pausable, ReentrancyGuard {
     }
 
     function _swapToken(address inputToken, uint256 amountIn, uint256 minOut, address[] calldata path, uint256 deadline) internal {
+        require(minOut > 0, "minOut=0");
         IERC20(inputToken).forceApprove(address(router), 0);
         IERC20(inputToken).forceApprove(address(router), amountIn);
         router.swapExactTokensForTokensSupportingFeeOnTransferTokens(amountIn, minOut, path, rewardReceiver, deadline);

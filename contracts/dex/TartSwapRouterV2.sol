@@ -94,6 +94,15 @@ interface IPancakeRouterV2 {
         address to,
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
+
+    function removeLiquidityETHSupportingFeeOnTransferTokens(
+        address token,
+        uint liquidity,
+        uint amountTokenMin,
+        uint amountETHMin,
+        address to,
+        uint deadline
+    ) external returns (uint amountETH);
 }
 
 /**
@@ -499,6 +508,28 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         uint256 receivedLiquidity = _pullToken(IERC20(lpToken), msg.sender, liquidity);
         _approveRouter(lpToken, receivedLiquidity);
         (amountToken, amountETH) = pancakeRouter.removeLiquidityETH(token, receivedLiquidity, amountTokenMin, amountETHMin, to, deadline);
+        emit LiquidityRemoved(msg.sender, token, WBNB, receivedLiquidity, to);
+    }
+
+    /**
+     * @notice Removes ETH liquidity for taxed (fee-on-transfer) tokens via PancakeSwap's supporting variant.
+     * @dev The LP is pulled to this wrapper and forwarded to Pancake, which sends the underlying token and
+     *      BNB straight to `to`. Returns only the BNB amount, mirroring the Pancake supporting-variant signature.
+     */
+    function removeLiquidityETHSupportingFeeOnTransferTokens(
+        address token,
+        address lpToken,
+        uint liquidity,
+        uint amountTokenMin,
+        uint amountETHMin,
+        address to,
+        uint deadline
+    ) external nonReentrant whenNotPaused returns (uint amountETH) {
+        require(token != address(0) && lpToken != address(0), "Zero token");
+        require(to != address(0), "Zero receiver");
+        uint256 receivedLiquidity = _pullToken(IERC20(lpToken), msg.sender, liquidity);
+        _approveRouter(lpToken, receivedLiquidity);
+        amountETH = pancakeRouter.removeLiquidityETHSupportingFeeOnTransferTokens(token, receivedLiquidity, amountTokenMin, amountETHMin, to, deadline);
         emit LiquidityRemoved(msg.sender, token, WBNB, receivedLiquidity, to);
     }
 
