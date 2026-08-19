@@ -7,17 +7,17 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
-interface ITartRewardFundable {
+interface ILollyRewardFundable {
     function fundRewards(uint256 pid, uint256 amount) external;
 }
 
 /**
- * @title TartRewardAutoAllocator
- * @notice Routes protocol-owned reward tokens into TartSwap farm/staking reward pools.
+ * @title LollyRewardAutoAllocator
+ * @notice Routes protocol-owned reward tokens into LollySwap farm/staking reward pools.
  * @dev The allocator is intentionally triggerable by anyone. It never mints rewards;
  *      it only forwards reward tokens already received from fees, converters or treasury.
  */
-contract TartRewardAutoAllocator is Ownable, Pausable, ReentrancyGuard {
+contract LollyRewardAutoAllocator is Ownable, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint16 public constant BPS_DENOMINATOR = 10_000;
@@ -110,7 +110,7 @@ contract TartRewardAutoAllocator is Ownable, Pausable, ReentrancyGuard {
             allocated += amount;
             rewardToken.forceApprove(lane.target, 0);
             rewardToken.forceApprove(lane.target, amount);
-            ITartRewardFundable(lane.target).fundRewards(lane.pid, amount);
+            ILollyRewardFundable(lane.target).fundRewards(lane.pid, amount);
             emit LaneFunded(i, lane.target, lane.pid, amount);
         }
 

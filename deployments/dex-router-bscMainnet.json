@@ -1,0 +1,33 @@
+{
+  "network": "bscMainnet",
+  "chainId": 56,
+  "deployer": "0xEd232587d9E747d8689753dFFd5dec427a30DB33",
+  "timestamp": "2026-08-18T16:53:22.570Z",
+  "contracts": {
+    "LollyFeeDistributor": {
+      "address": "0x883325ba940b2382a34a1d68fe9baa03441e377e",
+      "txHash": "0x1b94d3be2e76471ab434f002bc2908b0448b2aa27eb26a629bbd29ddad8e2195",
+      "blockNumber": "116691614",
+      "gasUsed": "1753810",
+      "constructorArgs": [
+        "0xEd232587d9E747d8689753dFFd5dec427a30DB33",
+        "0xEd232587d9E747d8689753dFFd5dec427a30DB33",
+        "0xEd232587d9E747d8689753dFFd5dec427a30DB33",
+        "0xEd232587d9E747d8689753dFFd5dec427a30DB33",
+        "0xEd232587d9E747d8689753dFFd5dec427a30DB33"
+      ]
+    },
+    "LollySwapRouterV2": {
+      "address": "0xd0586e0bb5b1cc57419ff163b1d5c7fd3c97769b",
+      "txHash": "0x04f86e20411366e37f10f97e999547440df1d2093af47f6975d2f5c8f8c26af0",
+      "blockNumber": "116691624",
+      "gasUsed": "3872134",
+      "constructorArgs": [
+        "0xEd232587d9E747d8689753dFFd5dec427a30DB33",
+        "0x10ED43C718714eb63d5aA57B78B54704E256024E",
+        "0x883325ba940b2382a34a1d68fe9baa03441e377e",
+        25
+      ]
+    }
+  }
+}

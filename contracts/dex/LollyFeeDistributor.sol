@@ -8,13 +8,13 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /**
- * @title TartFeeDistributor
- * @notice Receives TartSwap protocol fees and splits them between treasury,
+ * @title LollyFeeDistributor
+ * @notice Receives LollySwap protocol fees and splits them between treasury,
  * farm rewards, staking rewards and reserve/buyback wallets.
  * @dev This contract does not custody user principal. It only holds protocol fees
  * until anyone calls distributeToken/distributeNative.
  */
-contract TartFeeDistributor is Ownable, Pausable, ReentrancyGuard {
+contract LollyFeeDistributor is Ownable, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint16 public constant BPS_DENOMINATOR = 10_000;

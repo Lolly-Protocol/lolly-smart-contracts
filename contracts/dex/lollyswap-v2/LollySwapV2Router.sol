@@ -3,50 +3,50 @@ pragma solidity ^0.8.20;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {ITartSwapV2Factory} from "./interfaces/ITartSwapV2Factory.sol";
-import {ITartSwapV2Pair} from "./interfaces/ITartSwapV2Pair.sol";
+import {ILollySwapV2Factory} from "./interfaces/ILollySwapV2Factory.sol";
+import {ILollySwapV2Pair} from "./interfaces/ILollySwapV2Pair.sol";
 import {IWBNB} from "./interfaces/IWBNB.sol";
-import {TartSwapV2Library} from "./libraries/TartSwapV2Library.sol";
+import {LollySwapV2Library} from "./libraries/LollySwapV2Library.sol";
 
-contract TartSwapV2Router {
+contract LollySwapV2Router {
     using SafeERC20 for IERC20;
 
     address public immutable factory;
     address public immutable WETH;
 
     modifier ensure(uint256 deadline) {
-        require(deadline >= block.timestamp, "TartSwapV2Router: EXPIRED");
+        require(deadline >= block.timestamp, "LollySwapV2Router: EXPIRED");
         _;
     }
 
     constructor(address factory_, address WETH_) {
-        require(factory_ != address(0) && WETH_ != address(0), "TartSwapV2Router: ZERO_ADDRESS");
+        require(factory_ != address(0) && WETH_ != address(0), "LollySwapV2Router: ZERO_ADDRESS");
         factory = factory_;
         WETH = WETH_;
     }
 
     receive() external payable {
-        require(msg.sender == WETH, "TartSwapV2Router: ETH_NOT_WBNB");
+        require(msg.sender == WETH, "LollySwapV2Router: ETH_NOT_WBNB");
     }
 
     function quote(uint256 amountA, uint256 reserveA, uint256 reserveB) external pure returns (uint256 amountB) {
-        return TartSwapV2Library.quote(amountA, reserveA, reserveB);
+        return LollySwapV2Library.quote(amountA, reserveA, reserveB);
     }
 
     function getAmountOut(uint256 amountIn, uint256 reserveIn, uint256 reserveOut) external pure returns (uint256 amountOut) {
-        return TartSwapV2Library.getAmountOut(amountIn, reserveIn, reserveOut);
+        return LollySwapV2Library.getAmountOut(amountIn, reserveIn, reserveOut);
     }
 
     function getAmountIn(uint256 amountOut, uint256 reserveIn, uint256 reserveOut) external pure returns (uint256 amountIn) {
-        return TartSwapV2Library.getAmountIn(amountOut, reserveIn, reserveOut);
+        return LollySwapV2Library.getAmountIn(amountOut, reserveIn, reserveOut);
     }
 
     function getAmountsOut(uint256 amountIn, address[] calldata path) external view returns (uint256[] memory amounts) {
-        return TartSwapV2Library.getAmountsOut(factory, amountIn, path);
+        return LollySwapV2Library.getAmountsOut(factory, amountIn, path);
     }
 
     function getAmountsIn(uint256 amountOut, address[] calldata path) external view returns (uint256[] memory amounts) {
-        return TartSwapV2Library.getAmountsIn(factory, amountOut, path);
+        return LollySwapV2Library.getAmountsIn(factory, amountOut, path);
     }
 
     function addLiquidity(
@@ -72,11 +72,11 @@ contract TartSwapV2Router {
         uint256 deadline
     ) external payable ensure(deadline) returns (uint256 amountToken, uint256 amountETH, uint256 liquidity) {
         (amountToken, amountETH) = _addLiquidity(token, WETH, amountTokenDesired, msg.value, amountTokenMin, amountETHMin);
-        address pair = TartSwapV2Library.pairFor(factory, token, WETH);
+        address pair = LollySwapV2Library.pairFor(factory, token, WETH);
         IERC20(token).safeTransferFrom(msg.sender, pair, amountToken);
         IWBNB(WETH).deposit{value: amountETH}();
-        require(IWBNB(WETH).transfer(pair, amountETH), "TartSwapV2Router: WBNB_TRANSFER_FAILED");
-        liquidity = ITartSwapV2Pair(pair).mint(to);
+        require(IWBNB(WETH).transfer(pair, amountETH), "LollySwapV2Router: WBNB_TRANSFER_FAILED");
+        liquidity = ILollySwapV2Pair(pair).mint(to);
         if (msg.value > amountETH) _safeTransferETH(msg.sender, msg.value - amountETH);
     }
 
@@ -89,13 +89,13 @@ contract TartSwapV2Router {
         address to,
         uint256 deadline
     ) public ensure(deadline) returns (uint256 amountA, uint256 amountB) {
-        address pair = TartSwapV2Library.pairFor(factory, tokenA, tokenB);
-        ITartSwapV2Pair(pair).transferFrom(msg.sender, pair, liquidity);
-        (uint256 amount0, uint256 amount1) = ITartSwapV2Pair(pair).burn(to);
-        (address token0, ) = TartSwapV2Library.sortTokens(tokenA, tokenB);
+        address pair = LollySwapV2Library.pairFor(factory, tokenA, tokenB);
+        ILollySwapV2Pair(pair).transferFrom(msg.sender, pair, liquidity);
+        (uint256 amount0, uint256 amount1) = ILollySwapV2Pair(pair).burn(to);
+        (address token0, ) = LollySwapV2Library.sortTokens(tokenA, tokenB);
         (amountA, amountB) = tokenA == token0 ? (amount0, amount1) : (amount1, amount0);
-        require(amountA >= amountAMin, "TartSwapV2Router: INSUFFICIENT_A_AMOUNT");
-        require(amountB >= amountBMin, "TartSwapV2Router: INSUFFICIENT_B_AMOUNT");
+        require(amountA >= amountAMin, "LollySwapV2Router: INSUFFICIENT_A_AMOUNT");
+        require(amountB >= amountBMin, "LollySwapV2Router: INSUFFICIENT_B_AMOUNT");
     }
 
     function removeLiquidityETH(
@@ -139,9 +139,9 @@ contract TartSwapV2Router {
         address to,
         uint256 deadline
     ) external ensure(deadline) returns (uint256[] memory amounts) {
-        amounts = TartSwapV2Library.getAmountsOut(factory, amountIn, path);
-        require(amounts[amounts.length - 1] >= amountOutMin, "TartSwapV2Router: INSUFFICIENT_OUTPUT_AMOUNT");
-        IERC20(path[0]).safeTransferFrom(msg.sender, TartSwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
+        amounts = LollySwapV2Library.getAmountsOut(factory, amountIn, path);
+        require(amounts[amounts.length - 1] >= amountOutMin, "LollySwapV2Router: INSUFFICIENT_OUTPUT_AMOUNT");
+        IERC20(path[0]).safeTransferFrom(msg.sender, LollySwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
         _swap(amounts, path, to);
     }
 
@@ -152,9 +152,9 @@ contract TartSwapV2Router {
         address to,
         uint256 deadline
     ) external ensure(deadline) returns (uint256[] memory amounts) {
-        amounts = TartSwapV2Library.getAmountsIn(factory, amountOut, path);
-        require(amounts[0] <= amountInMax, "TartSwapV2Router: EXCESSIVE_INPUT_AMOUNT");
-        IERC20(path[0]).safeTransferFrom(msg.sender, TartSwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
+        amounts = LollySwapV2Library.getAmountsIn(factory, amountOut, path);
+        require(amounts[0] <= amountInMax, "LollySwapV2Router: EXCESSIVE_INPUT_AMOUNT");
+        IERC20(path[0]).safeTransferFrom(msg.sender, LollySwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
         _swap(amounts, path, to);
     }
 
@@ -164,13 +164,13 @@ contract TartSwapV2Router {
         address to,
         uint256 deadline
     ) external payable ensure(deadline) returns (uint256[] memory amounts) {
-        require(path[0] == WETH, "TartSwapV2Router: INVALID_PATH");
-        amounts = TartSwapV2Library.getAmountsOut(factory, msg.value, path);
-        require(amounts[amounts.length - 1] >= amountOutMin, "TartSwapV2Router: INSUFFICIENT_OUTPUT_AMOUNT");
+        require(path[0] == WETH, "LollySwapV2Router: INVALID_PATH");
+        amounts = LollySwapV2Library.getAmountsOut(factory, msg.value, path);
+        require(amounts[amounts.length - 1] >= amountOutMin, "LollySwapV2Router: INSUFFICIENT_OUTPUT_AMOUNT");
         IWBNB(WETH).deposit{value: amounts[0]}();
         require(
-            IWBNB(WETH).transfer(TartSwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]),
-            "TartSwapV2Router: WBNB_TRANSFER_FAILED"
+            IWBNB(WETH).transfer(LollySwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]),
+            "LollySwapV2Router: WBNB_TRANSFER_FAILED"
         );
         _swap(amounts, path, to);
     }
@@ -182,10 +182,10 @@ contract TartSwapV2Router {
         address to,
         uint256 deadline
     ) external ensure(deadline) returns (uint256[] memory amounts) {
-        require(path[path.length - 1] == WETH, "TartSwapV2Router: INVALID_PATH");
-        amounts = TartSwapV2Library.getAmountsIn(factory, amountOut, path);
-        require(amounts[0] <= amountInMax, "TartSwapV2Router: EXCESSIVE_INPUT_AMOUNT");
-        IERC20(path[0]).safeTransferFrom(msg.sender, TartSwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
+        require(path[path.length - 1] == WETH, "LollySwapV2Router: INVALID_PATH");
+        amounts = LollySwapV2Library.getAmountsIn(factory, amountOut, path);
+        require(amounts[0] <= amountInMax, "LollySwapV2Router: EXCESSIVE_INPUT_AMOUNT");
+        IERC20(path[0]).safeTransferFrom(msg.sender, LollySwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
         _swap(amounts, path, address(this));
         IWBNB(WETH).withdraw(amounts[amounts.length - 1]);
         _safeTransferETH(to, amounts[amounts.length - 1]);
@@ -198,10 +198,10 @@ contract TartSwapV2Router {
         address to,
         uint256 deadline
     ) external ensure(deadline) returns (uint256[] memory amounts) {
-        require(path[path.length - 1] == WETH, "TartSwapV2Router: INVALID_PATH");
-        amounts = TartSwapV2Library.getAmountsOut(factory, amountIn, path);
-        require(amounts[amounts.length - 1] >= amountOutMin, "TartSwapV2Router: INSUFFICIENT_OUTPUT_AMOUNT");
-        IERC20(path[0]).safeTransferFrom(msg.sender, TartSwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
+        require(path[path.length - 1] == WETH, "LollySwapV2Router: INVALID_PATH");
+        amounts = LollySwapV2Library.getAmountsOut(factory, amountIn, path);
+        require(amounts[amounts.length - 1] >= amountOutMin, "LollySwapV2Router: INSUFFICIENT_OUTPUT_AMOUNT");
+        IERC20(path[0]).safeTransferFrom(msg.sender, LollySwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]);
         _swap(amounts, path, address(this));
         IWBNB(WETH).withdraw(amounts[amounts.length - 1]);
         _safeTransferETH(to, amounts[amounts.length - 1]);
@@ -213,13 +213,13 @@ contract TartSwapV2Router {
         address to,
         uint256 deadline
     ) external payable ensure(deadline) returns (uint256[] memory amounts) {
-        require(path[0] == WETH, "TartSwapV2Router: INVALID_PATH");
-        amounts = TartSwapV2Library.getAmountsIn(factory, amountOut, path);
-        require(amounts[0] <= msg.value, "TartSwapV2Router: EXCESSIVE_INPUT_AMOUNT");
+        require(path[0] == WETH, "LollySwapV2Router: INVALID_PATH");
+        amounts = LollySwapV2Library.getAmountsIn(factory, amountOut, path);
+        require(amounts[0] <= msg.value, "LollySwapV2Router: EXCESSIVE_INPUT_AMOUNT");
         IWBNB(WETH).deposit{value: amounts[0]}();
         require(
-            IWBNB(WETH).transfer(TartSwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]),
-            "TartSwapV2Router: WBNB_TRANSFER_FAILED"
+            IWBNB(WETH).transfer(LollySwapV2Library.pairFor(factory, path[0], path[1]), amounts[0]),
+            "LollySwapV2Router: WBNB_TRANSFER_FAILED"
         );
         _swap(amounts, path, to);
         if (msg.value > amounts[0]) _safeTransferETH(msg.sender, msg.value - amounts[0]);
@@ -232,10 +232,10 @@ contract TartSwapV2Router {
         uint256 amountB,
         address to
     ) private returns (uint256 liquidity) {
-        address pair = TartSwapV2Library.pairFor(factory, tokenA, tokenB);
+        address pair = LollySwapV2Library.pairFor(factory, tokenA, tokenB);
         IERC20(tokenA).safeTransferFrom(msg.sender, pair, amountA);
         IERC20(tokenB).safeTransferFrom(msg.sender, pair, amountB);
-        liquidity = ITartSwapV2Pair(pair).mint(to);
+        liquidity = ILollySwapV2Pair(pair).mint(to);
     }
 
     function _addLiquidity(
@@ -246,20 +246,20 @@ contract TartSwapV2Router {
         uint256 amountAMin,
         uint256 amountBMin
     ) private returns (uint256 amountA, uint256 amountB) {
-        if (ITartSwapV2Factory(factory).getPair(tokenA, tokenB) == address(0)) {
-            ITartSwapV2Factory(factory).createPair(tokenA, tokenB);
+        if (ILollySwapV2Factory(factory).getPair(tokenA, tokenB) == address(0)) {
+            ILollySwapV2Factory(factory).createPair(tokenA, tokenB);
         }
-        (uint256 reserveA, uint256 reserveB) = TartSwapV2Library.getReserves(factory, tokenA, tokenB);
+        (uint256 reserveA, uint256 reserveB) = LollySwapV2Library.getReserves(factory, tokenA, tokenB);
         if (reserveA == 0 && reserveB == 0) {
             (amountA, amountB) = (amountADesired, amountBDesired);
         } else {
-            uint256 amountBOptimal = TartSwapV2Library.quote(amountADesired, reserveA, reserveB);
+            uint256 amountBOptimal = LollySwapV2Library.quote(amountADesired, reserveA, reserveB);
             if (amountBOptimal <= amountBDesired) {
-                require(amountBOptimal >= amountBMin, "TartSwapV2Router: INSUFFICIENT_B_AMOUNT");
+                require(amountBOptimal >= amountBMin, "LollySwapV2Router: INSUFFICIENT_B_AMOUNT");
                 (amountA, amountB) = (amountADesired, amountBOptimal);
             } else {
-                uint256 amountAOptimal = TartSwapV2Library.quote(amountBDesired, reserveB, reserveA);
-                require(amountAOptimal >= amountAMin, "TartSwapV2Router: INSUFFICIENT_A_AMOUNT");
+                uint256 amountAOptimal = LollySwapV2Library.quote(amountBDesired, reserveB, reserveA);
+                require(amountAOptimal >= amountAMin, "LollySwapV2Router: INSUFFICIENT_A_AMOUNT");
                 (amountA, amountB) = (amountAOptimal, amountBDesired);
             }
         }
@@ -268,16 +268,16 @@ contract TartSwapV2Router {
     function _swap(uint256[] memory amounts, address[] calldata path, address to) private {
         for (uint256 i = 0; i < path.length - 1; i++) {
             (address input, address output) = (path[i], path[i + 1]);
-            (address token0, ) = TartSwapV2Library.sortTokens(input, output);
+            (address token0, ) = LollySwapV2Library.sortTokens(input, output);
             uint256 amountOut = amounts[i + 1];
             (uint256 amount0Out, uint256 amount1Out) = input == token0 ? (uint256(0), amountOut) : (amountOut, uint256(0));
-            address nextTo = i < path.length - 2 ? TartSwapV2Library.pairFor(factory, output, path[i + 2]) : to;
-            ITartSwapV2Pair(TartSwapV2Library.pairFor(factory, input, output)).swap(amount0Out, amount1Out, nextTo, new bytes(0));
+            address nextTo = i < path.length - 2 ? LollySwapV2Library.pairFor(factory, output, path[i + 2]) : to;
+            ILollySwapV2Pair(LollySwapV2Library.pairFor(factory, input, output)).swap(amount0Out, amount1Out, nextTo, new bytes(0));
         }
     }
 
     function _safeTransferETH(address to, uint256 value) private {
         (bool success, ) = to.call{value: value}(new bytes(0));
-        require(success, "TartSwapV2Router: ETH_TRANSFER_FAILED");
+        require(success, "LollySwapV2Router: ETH_TRANSFER_FAILED");
     }
 }

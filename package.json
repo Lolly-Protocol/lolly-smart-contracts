@@ -1,0 +1,38 @@
+{
+  "name": "lollyswap-contracts",
+  "version": "1.0.0",
+  "description": "LollySwap Protocol Smart Contracts for Binance Smart Chain",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "simulate": "node scripts/check-balance-and-simulate.js",
+    "deploy:viem:mainnet": "node scripts/deploy-viem.js bscMainnet",
+    "deploy:viem:testnet": "node scripts/deploy-viem.js bscTestnet",
+    "deploy:dex:testnet": "hardhat run scripts/deploy-dex.js --network bscTestnet",
+    "deploy:dex:mainnet": "hardhat run scripts/deploy-dex.js --network bscMainnet",
+    "deploy:games:testnet": "hardhat run scripts/deploy-games.js --network bscTestnet",
+    "deploy:games:mainnet": "hardhat run scripts/deploy-games.js --network bscMainnet",
+    "verify": "hardhat run scripts/verify-contracts.js"
+  },
+  "keywords": [
+    "solidity",
+    "bsc",
+    "binance-smart-chain",
+    "dex",
+    "lollyswap",
+    "hardhat",
+    "pancakeswap"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.2",
+    "viem": "^2.55.18"
+  }
+}

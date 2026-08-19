@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import {ITartSwapV2Factory} from "../interfaces/ITartSwapV2Factory.sol";
-import {ITartSwapV2Pair} from "../interfaces/ITartSwapV2Pair.sol";
+import {ILollySwapV2Factory} from "../interfaces/ILollySwapV2Factory.sol";
+import {ILollySwapV2Pair} from "../interfaces/ILollySwapV2Pair.sol";
 
-library TartSwapV2Library {
+library LollySwapV2Library {
     error IdenticalAddresses();
     error ZeroAddress();
     error PairNotFound();
@@ -21,7 +21,7 @@ library TartSwapV2Library {
     }
 
     function pairFor(address factory, address tokenA, address tokenB) internal view returns (address pair) {
-        pair = ITartSwapV2Factory(factory).getPair(tokenA, tokenB);
+        pair = ILollySwapV2Factory(factory).getPair(tokenA, tokenB);
         if (pair == address(0)) revert PairNotFound();
     }
 
@@ -31,7 +31,7 @@ library TartSwapV2Library {
         address tokenB
     ) internal view returns (uint256 reserveA, uint256 reserveB) {
         (address token0, ) = sortTokens(tokenA, tokenB);
-        (uint256 reserve0, uint256 reserve1, ) = ITartSwapV2Pair(pairFor(factory, tokenA, tokenB)).getReserves();
+        (uint256 reserve0, uint256 reserve1, ) = ILollySwapV2Pair(pairFor(factory, tokenA, tokenB)).getReserves();
         (reserveA, reserveB) = tokenA == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
     }
 

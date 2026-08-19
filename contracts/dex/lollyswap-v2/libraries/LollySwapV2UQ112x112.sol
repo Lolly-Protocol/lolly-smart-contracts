@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-library TartSwapV2UQ112x112 {
+library LollySwapV2UQ112x112 {
     uint224 internal constant Q112 = 2 ** 112;
 
     function encode(uint112 y) internal pure returns (uint224 z) {

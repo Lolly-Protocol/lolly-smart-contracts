@@ -3,8 +3,8 @@ pragma solidity ^0.8.24;
 
 import {IStakeAdapter} from "./IStakeAdapter.sol";
 
-/// @notice The subset of TartStakingVault this adapter reads. The vault (see
-///         repo-root `contracts/TartStakingVault.sol`, solc 0.8.20) lives
+/// @notice The subset of LollyStakingVault this adapter reads. The vault (see
+///         repo-root `contracts/LollyStakingVault.sol`, solc 0.8.20) lives
 ///         OUTSIDE this Hardhat project's source tree, so its position model is
 ///         re-declared here rather than imported. Only the field LAYOUT matters
 ///         for ABI-decoding `getUserPositions`; the names are cosmetic.
@@ -33,13 +33,13 @@ struct VaultPosition {
     bool withdrawn;
 }
 
-interface ITartStakingVault {
+interface ILollyStakingVault {
     function getUserPositions(address user) external view returns (VaultPosition[] memory);
 }
 
 /// @title  VaultStakeAdapter
 /// @notice An {IStakeAdapter} that surfaces a user's COMMITTED staked principal
-///         in a TartStakingVault as voting stake. The vault exposes no per-user
+///         in a LollyStakingVault as voting stake. The vault exposes no per-user
 ///         staked-total view (only a global `totalStaked` and the raw position
 ///         array), so this adapter sums qualifying positions' `amount`.
 ///
@@ -61,13 +61,13 @@ contract VaultStakeAdapter is IStakeAdapter {
     uint8 private constant LOCK_FLEXIBLE = 0;
 
     /// @notice The staking vault this adapter reads (immutable — one adapter per vault).
-    ITartStakingVault public immutable vault;
+    ILollyStakingVault public immutable vault;
 
     error ZeroVault();
 
     constructor(address vault_) {
         if (vault_ == address(0)) revert ZeroVault();
-        vault = ITartStakingVault(vault_);
+        vault = ILollyStakingVault(vault_);
     }
 
     /// @inheritdoc IStakeAdapter

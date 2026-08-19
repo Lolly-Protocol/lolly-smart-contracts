@@ -24,11 +24,11 @@ interface IWBNB {
 }
 
 /**
- * @title TartFeeConverterV2
+ * @title LollyFeeConverterV2
  * @notice Semi-automatic fee converter that can handle ERC20 fees and native BNB fees.
  * @dev Native BNB is wrapped to WBNB before routing through the owner-approved path.
  */
-contract TartFeeConverterV2 is Ownable, Pausable, ReentrancyGuard {
+contract LollyFeeConverterV2 is Ownable, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     IUniswapV2RouterLikeV2 public router;

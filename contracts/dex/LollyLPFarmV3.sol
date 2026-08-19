@@ -8,11 +8,11 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /**
- * @title TartLPFarmV3
+ * @title LollyLPFarmV3
  * @notice Multi-pool LP farming contract with Safe-owned admin and limited operators.
  * @dev Operators can manage LP pool creation/settings; owner-only powers remain with Safe.
  */
-contract TartLPFarmV3 is Ownable, Pausable, ReentrancyGuard {
+contract LollyLPFarmV3 is Ownable, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint256 private constant ACC_PRECISION = 1e24;

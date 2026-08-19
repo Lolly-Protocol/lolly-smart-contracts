@@ -1,6 +1,6 @@
-# TartSwap Public Contracts
+# LollySwap Public Contracts
 
-Source code of the TartSwap protocol contracts, published for public verification.
+Source code of the LollySwap protocol contracts, published for public verification.
 
 ## Transparency Notes
 
@@ -14,7 +14,7 @@ Source code of the TartSwap protocol contracts, published for public verificatio
 | Directory | Contents |
 |---|---|
 | `contracts/dex/` | DEX core: swap router, fee distributor, fee converter, staking vault, LP farm, reward auto allocator |
-| `contracts/dex/tartswap-v2/` | TartSwap V2 AMM: factory, pair, router, LP ERC20, interfaces and libraries |
+| `contracts/dex/lollyswap-v2/` | LollySwap V2 AMM: factory, pair, router, LP ERC20, interfaces and libraries |
 | `contracts/games/` | Fast Games: parimutuel round arena, game fee splitter, testnet pUSDT faucet |
 | `contracts/governance/` | Weekly buyback vote, stake adapter, buyback distributor |
 | `contracts/interfaces/` | Shared interfaces |
@@ -25,12 +25,12 @@ Source code of the TartSwap protocol contracts, published for public verificatio
 |---|---|---|
 | Protocol Owner Safe (2/3 multisig) | [`0x91772cEc686C619b9a09ecAD4Ed1863d7DE62fBE`](https://bscscan.com/address/0x91772cEc686C619b9a09ecAD4Ed1863d7DE62fBE) | Protocol owner / admin multisig |
 | Ecosystem Token | [`0xeb2B7d5691878627eff20492cA7c9a71228d931D`](https://bscscan.com/address/0xeb2B7d5691878627eff20492cA7c9a71228d931D) | Crepe |
-| Tart Router V2 | [`0xBd9Ab53ebfb53F4436c829E881B5e560868D840F`](https://bscscan.com/address/0xBd9Ab53ebfb53F4436c829E881B5e560868D840F) | Swap routing and protocol fee collection (`TartSwapRouterV2.sol`) |
-| Fee Distributor V2 | [`0xdf0aC48105BbC66EBe2976b03097A87Bb80744c1`](https://bscscan.com/address/0xdf0aC48105BbC66EBe2976b03097A87Bb80744c1) | Protocol fee distribution (`TartFeeDistributor.sol`) |
-| Fee Converter V2 | [`0xDeA32774f6d8d2170192275C23Aec2f3bc1492Bd`](https://bscscan.com/address/0xDeA32774f6d8d2170192275C23Aec2f3bc1492Bd) | Fee conversion contract (`TartFeeConverterV2.sol`) |
-| Tart Staking Vault | [`0x20940d3573F1629F6c5226C2DDa2e9a28b364B33`](https://bscscan.com/address/0x20940d3573F1629F6c5226C2DDa2e9a28b364B33) | Staking vault (`TartStakingVault.sol`) |
-| LP Farm V3 | [`0x4f6Eb30a521E5F5FDE2BD433cDc805962902F316`](https://bscscan.com/address/0x4f6Eb30a521E5F5FDE2BD433cDc805962902F316) | LP farming contract (`TartLPFarmV3.sol`) |
-| Reward Auto Allocator | [`0x7465fF319E6B8Df81ccdE90479D989DA5E7f83Eb`](https://bscscan.com/address/0x7465fF319E6B8Df81ccdE90479D989DA5E7f83Eb) | Reward allocation automation (`TartRewardAutoAllocator.sol`) |
+| Lolly Router V2 | [`0xBd9Ab53ebfb53F4436c829E881B5e560868D840F`](https://bscscan.com/address/0xBd9Ab53ebfb53F4436c829E881B5e560868D840F) | Swap routing and protocol fee collection (`LollySwapRouterV2.sol`) |
+| Fee Distributor V2 | [`0xdf0aC48105BbC66EBe2976b03097A87Bb80744c1`](https://bscscan.com/address/0xdf0aC48105BbC66EBe2976b03097A87Bb80744c1) | Protocol fee distribution (`LollyFeeDistributor.sol`) |
+| Fee Converter V2 | [`0xDeA32774f6d8d2170192275C23Aec2f3bc1492Bd`](https://bscscan.com/address/0xDeA32774f6d8d2170192275C23Aec2f3bc1492Bd) | Fee conversion contract (`LollyFeeConverterV2.sol`) |
+| Lolly Staking Vault | [`0x20940d3573F1629F6c5226C2DDa2e9a28b364B33`](https://bscscan.com/address/0x20940d3573F1629F6c5226C2DDa2e9a28b364B33) | Staking vault (`LollyStakingVault.sol`) |
+| LP Farm V3 | [`0x4f6Eb30a521E5F5FDE2BD433cDc805962902F316`](https://bscscan.com/address/0x4f6Eb30a521E5F5FDE2BD433cDc805962902F316) | LP farming contract (`LollyLPFarmV3.sol`) |
+| Reward Auto Allocator | [`0x7465fF319E6B8Df81ccdE90479D989DA5E7f83Eb`](https://bscscan.com/address/0x7465fF319E6B8Df81ccdE90479D989DA5E7f83Eb) | Reward allocation automation (`LollyRewardAutoAllocator.sol`) |
 | Reward Vault | [`0x1f4Dbc1c8556E5B1200d3cef250c87658AcAb760`](https://bscscan.com/address/0x1f4Dbc1c8556E5B1200d3cef250c87658AcAb760) | Reward custody / vault |
 | Fee Collector | [`0xfa261c02b023b8a01F4Fc25Cca658757ddA48521`](https://bscscan.com/address/0xfa261c02b023b8a01F4Fc25Cca658757ddA48521) | Protocol fee receiver |
 | Token Registry | [`0xE216adfA6C8eCD094f17dF9cdf3ce0b476925538`](https://bscscan.com/address/0xE216adfA6C8eCD094f17dF9cdf3ce0b476925538) | Token registry |

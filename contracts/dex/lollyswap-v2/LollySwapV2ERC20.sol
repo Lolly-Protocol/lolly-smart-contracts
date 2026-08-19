@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-contract TartSwapV2ERC20 {
-    string public constant name = "TartSwap LP Token";
-    string public constant symbol = "TART-LP";
+contract LollySwapV2ERC20 {
+    string public constant name = "LollySwap LP Token";
+    string public constant symbol = "LOLLY-LP";
     uint8 public constant decimals = 18;
     uint256 public totalSupply;
 
@@ -60,7 +60,7 @@ contract TartSwapV2ERC20 {
         bytes32 r,
         bytes32 s
     ) external {
-        require(deadline >= block.timestamp, "TartSwapV2: EXPIRED");
+        require(deadline >= block.timestamp, "LollySwapV2: EXPIRED");
         bytes32 digest = keccak256(
             abi.encodePacked(
                 "\x19\x01",
@@ -69,7 +69,7 @@ contract TartSwapV2ERC20 {
             )
         );
         address recovered = ecrecover(digest, v, r, s);
-        require(recovered != address(0) && recovered == owner, "TartSwapV2: INVALID_SIGNATURE");
+        require(recovered != address(0) && recovered == owner, "LollySwapV2: INVALID_SIGNATURE");
         allowance[owner][spender] = value;
         emit Approval(owner, spender, value);
     }
@@ -87,7 +87,7 @@ contract TartSwapV2ERC20 {
     }
 
     function _transfer(address from, address to, uint256 value) private {
-        require(to != address(0), "TartSwapV2: TRANSFER_TO_ZERO");
+        require(to != address(0), "LollySwapV2: TRANSFER_TO_ZERO");
         balanceOf[from] -= value;
         balanceOf[to] += value;
         emit Transfer(from, to, value);

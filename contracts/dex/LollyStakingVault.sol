@@ -9,12 +9,12 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /**
- * @title TartStakingVault
- * @notice TartSwap single-token staking vault with streamed, fee-funded rewards.
+ * @title LollyStakingVault
+ * @notice LollySwap single-token staking vault with streamed, fee-funded rewards.
  * @dev The staking token and reward token are the same asset, so principal and reward reserves
- *      are accounted separately. Existing TartSwap router/factory/pair logic is untouched.
+ *      are accounted separately. Existing LollySwap router/factory/pair logic is untouched.
  */
-contract TartStakingVault is Ownable2Step, Pausable, ReentrancyGuard {
+contract LollyStakingVault is Ownable2Step, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint8 public constant LOCK_FLEXIBLE = 0;

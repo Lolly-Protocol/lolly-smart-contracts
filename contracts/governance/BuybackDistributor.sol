@@ -15,7 +15,7 @@ interface IERC20Burnable {
 
 /// @title BuybackDistributor
 /// @notice Accrues collateral-denominated protocol fees and periodically buys back the
-///         (future) TartSwap target token on a whitelisted UniswapV2-compatible router,
+///         (future) LollySwap target token on a whitelisted UniswapV2-compatible router,
 ///         then burns the proceeds.
 ///
 /// @dev Design invariants:

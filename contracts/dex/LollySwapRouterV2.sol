@@ -106,13 +106,13 @@ interface IPancakeRouterV2 {
 }
 
 /**
- * @title TartSwapRouterV2
- * @notice PancakeSwap V2 wrapper for swaps and liquidity operations with transparent TartSwap fee routing.
+ * @title LollySwapRouterV2
+ * @notice PancakeSwap V2 wrapper for swaps and liquidity operations with transparent LollySwap fee routing.
  * @dev The wrapper never stores user principal intentionally. Swap fees are taken from the actual input amount received,
  *      which makes the accounting safer for fee-on-transfer input tokens. Dedicated supporting-fee-on-transfer swap
  *      functions are included for taxed BSC tokens.
  */
-contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
+contract LollySwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint16 public constant BPS_DENOMINATOR = 10_000;
@@ -164,7 +164,7 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
     event FeeTransferAccounted(address indexed payer, address indexed token, uint256 feeAmount, uint256 actualReceivedByDistributor);
     event RouterSwap(address indexed user, address indexed tokenIn, address indexed tokenOut, uint256 amountInAfterFee);
     event RouterSwapAccounted(address indexed user, address indexed tokenIn, address indexed tokenOut, uint256 amountInReceived, uint256 amountInAfterFee, bool feeOnTransferSupporting);
-    event TartSwapExecuted(address indexed user, address indexed caller, address indexed tokenIn, address tokenOut, uint256 amountIn, uint256 amountInAfterFee, uint256 amountOut, uint256 feeAmount, uint16 feeBpsApplied, uint8 feeTier, bool feeOnTransferSupporting);
+    event LollySwapExecuted(address indexed user, address indexed caller, address indexed tokenIn, address tokenOut, uint256 amountIn, uint256 amountInAfterFee, uint256 amountOut, uint256 feeAmount, uint16 feeBpsApplied, uint8 feeTier, bool feeOnTransferSupporting);
     event LiquidityAdded(address indexed user, address indexed tokenA, address indexed tokenB, uint256 amountA, uint256 amountB, uint256 liquidity, address to);
     event LiquidityRemoved(address indexed user, address indexed tokenA, address indexed tokenB, uint256 liquidity, address to);
     event DustRecovered(address indexed token, address indexed to, uint256 amount);
@@ -277,7 +277,7 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         uint256 amountOut = amounts.length > 0 ? amounts[amounts.length - 1] : 0;
         emit RouterSwap(msg.sender, path[0], path[path.length - 1], net);
         emit RouterSwapAccounted(msg.sender, path[0], path[path.length - 1], received, net, false);
-        _emitTartSwapExecuted(SwapExecutionLog({
+        _emitLollySwapExecuted(SwapExecutionLog({
             user: msg.sender,
             tokenIn: path[0],
             tokenOut: path[path.length - 1],
@@ -308,7 +308,7 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         uint256 amountOut = amounts.length > 0 ? amounts[amounts.length - 1] : 0;
         emit RouterSwap(msg.sender, address(0), path[path.length - 1], net);
         emit RouterSwapAccounted(msg.sender, address(0), path[path.length - 1], msg.value, net, false);
-        _emitTartSwapExecuted(SwapExecutionLog({
+        _emitLollySwapExecuted(SwapExecutionLog({
             user: msg.sender,
             tokenIn: address(0),
             tokenOut: path[path.length - 1],
@@ -336,7 +336,7 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         uint256 amountOut = amounts.length > 0 ? amounts[amounts.length - 1] : 0;
         emit RouterSwap(msg.sender, path[0], address(0), net);
         emit RouterSwapAccounted(msg.sender, path[0], address(0), received, net, false);
-        _emitTartSwapExecuted(SwapExecutionLog({
+        _emitLollySwapExecuted(SwapExecutionLog({
             user: msg.sender,
             tokenIn: path[0],
             tokenOut: address(0),
@@ -362,7 +362,7 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         pancakeRouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(net, amountOutMin, path, to, deadline);
         emit RouterSwap(msg.sender, path[0], path[path.length - 1], net);
         emit RouterSwapAccounted(msg.sender, path[0], path[path.length - 1], received, net, true);
-        _emitTartSwapExecuted(SwapExecutionLog({
+        _emitLollySwapExecuted(SwapExecutionLog({
             user: msg.sender,
             tokenIn: path[0],
             tokenOut: path[path.length - 1],
@@ -392,7 +392,7 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         pancakeRouter.swapExactETHForTokensSupportingFeeOnTransferTokens{value: net}(amountOutMin, path, to, deadline);
         emit RouterSwap(msg.sender, address(0), path[path.length - 1], net);
         emit RouterSwapAccounted(msg.sender, address(0), path[path.length - 1], msg.value, net, true);
-        _emitTartSwapExecuted(SwapExecutionLog({
+        _emitLollySwapExecuted(SwapExecutionLog({
             user: msg.sender,
             tokenIn: address(0),
             tokenOut: path[path.length - 1],
@@ -419,7 +419,7 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         pancakeRouter.swapExactTokensForETHSupportingFeeOnTransferTokens(net, amountOutMin, path, to, deadline);
         emit RouterSwap(msg.sender, path[0], address(0), net);
         emit RouterSwapAccounted(msg.sender, path[0], address(0), received, net, true);
-        _emitTartSwapExecuted(SwapExecutionLog({
+        _emitLollySwapExecuted(SwapExecutionLog({
             user: msg.sender,
             tokenIn: path[0],
             tokenOut: address(0),
@@ -593,11 +593,11 @@ contract TartSwapRouterV2 is Ownable, Pausable, ReentrancyGuard {
         }
     }
 
-    function _emitTartSwapExecuted(SwapExecutionLog memory log) internal {
+    function _emitLollySwapExecuted(SwapExecutionLog memory log) internal {
         uint16 feeBpsApplied = effectiveFeeBps(log.user);
         uint8 feeTier = effectiveFeeType(log.user);
 
-        emit TartSwapExecuted(
+        emit LollySwapExecuted(
             log.user,
             msg.sender,
             log.tokenIn,

@@ -2,21 +2,21 @@
 pragma solidity ^0.8.20;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {ITartSwapV2Callee} from "./interfaces/ITartSwapV2Callee.sol";
-import {ITartSwapV2Factory} from "./interfaces/ITartSwapV2Factory.sol";
-import {TartSwapV2ERC20} from "./TartSwapV2ERC20.sol";
-import {TartSwapV2Math} from "./libraries/TartSwapV2Math.sol";
-import {TartSwapV2UQ112x112} from "./libraries/TartSwapV2UQ112x112.sol";
-import {TartSwapV2Library} from "./libraries/TartSwapV2Library.sol";
+import {ILollySwapV2Callee} from "./interfaces/ILollySwapV2Callee.sol";
+import {ILollySwapV2Factory} from "./interfaces/ILollySwapV2Factory.sol";
+import {LollySwapV2ERC20} from "./LollySwapV2ERC20.sol";
+import {LollySwapV2Math} from "./libraries/LollySwapV2Math.sol";
+import {LollySwapV2UQ112x112} from "./libraries/LollySwapV2UQ112x112.sol";
+import {LollySwapV2Library} from "./libraries/LollySwapV2Library.sol";
 
-contract TartSwapV2Pair is TartSwapV2ERC20 {
-    using TartSwapV2UQ112x112 for uint224;
+contract LollySwapV2Pair is LollySwapV2ERC20 {
+    using LollySwapV2UQ112x112 for uint224;
 
     uint256 public constant MINIMUM_LIQUIDITY = 10 ** 3;
     uint256 private constant FEE_DENOMINATOR = 10_000;
     // Single-sourced from the library so the pair K-invariant and the router quote math
     // (getAmountOut/getAmountIn) can never drift apart. Changing the fee in one place only.
-    uint256 private constant SWAP_FEE_BPS = TartSwapV2Library.SWAP_FEE_BPS; // 0.25%.
+    uint256 private constant SWAP_FEE_BPS = LollySwapV2Library.SWAP_FEE_BPS; // 0.25%.
     bytes4 private constant SELECTOR = bytes4(keccak256(bytes("transfer(address,uint256)")));
 
     address public factory;
@@ -46,7 +46,7 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
     event Sync(uint112 reserve0, uint112 reserve1);
 
     modifier lock() {
-        require(unlocked == 1, "TartSwapV2: LOCKED");
+        require(unlocked == 1, "LollySwapV2: LOCKED");
         unlocked = 0;
         _;
         unlocked = 1;
@@ -57,7 +57,7 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
     }
 
     function initialize(address token0_, address token1_) external {
-        require(msg.sender == factory, "TartSwapV2: FORBIDDEN");
+        require(msg.sender == factory, "LollySwapV2: FORBIDDEN");
         token0 = token0_;
         token1 = token1_;
     }
@@ -78,12 +78,12 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
         bool feeOn = _mintFee(reserve0_, reserve1_);
         uint256 totalSupply_ = totalSupply;
         if (totalSupply_ == 0) {
-            liquidity = TartSwapV2Math.sqrt(amount0 * amount1) - MINIMUM_LIQUIDITY;
+            liquidity = LollySwapV2Math.sqrt(amount0 * amount1) - MINIMUM_LIQUIDITY;
             _mint(address(0xdead), MINIMUM_LIQUIDITY);
         } else {
-            liquidity = TartSwapV2Math.min((amount0 * totalSupply_) / reserve0_, (amount1 * totalSupply_) / reserve1_);
+            liquidity = LollySwapV2Math.min((amount0 * totalSupply_) / reserve0_, (amount1 * totalSupply_) / reserve1_);
         }
-        require(liquidity > 0, "TartSwapV2: INSUFFICIENT_LIQUIDITY_MINTED");
+        require(liquidity > 0, "LollySwapV2: INSUFFICIENT_LIQUIDITY_MINTED");
         _mint(to, liquidity);
 
         _update(balance0, balance1, reserve0_, reserve1_);
@@ -103,7 +103,7 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
         uint256 totalSupply_ = totalSupply;
         amount0 = (liquidity * balance0) / totalSupply_;
         amount1 = (liquidity * balance1) / totalSupply_;
-        require(amount0 > 0 && amount1 > 0, "TartSwapV2: INSUFFICIENT_LIQUIDITY_BURNED");
+        require(amount0 > 0 && amount1 > 0, "LollySwapV2: INSUFFICIENT_LIQUIDITY_BURNED");
         _burn(address(this), liquidity);
         _safeTransfer(token0_, to, amount0);
         _safeTransfer(token1_, to, amount1);
@@ -116,22 +116,22 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
     }
 
     function swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data) external lock {
-        require(amount0Out > 0 || amount1Out > 0, "TartSwapV2: INSUFFICIENT_OUTPUT_AMOUNT");
+        require(amount0Out > 0 || amount1Out > 0, "LollySwapV2: INSUFFICIENT_OUTPUT_AMOUNT");
         (uint112 reserve0_, uint112 reserve1_, ) = getReserves();
-        require(amount0Out < reserve0_ && amount1Out < reserve1_, "TartSwapV2: INSUFFICIENT_LIQUIDITY");
+        require(amount0Out < reserve0_ && amount1Out < reserve1_, "LollySwapV2: INSUFFICIENT_LIQUIDITY");
 
         address token0_ = token0;
         address token1_ = token1;
-        require(to != token0_ && to != token1_, "TartSwapV2: INVALID_TO");
+        require(to != token0_ && to != token1_, "LollySwapV2: INVALID_TO");
         if (amount0Out > 0) _safeTransfer(token0_, to, amount0Out);
         if (amount1Out > 0) _safeTransfer(token1_, to, amount1Out);
-        if (data.length > 0) ITartSwapV2Callee(to).tartswapV2Call(msg.sender, amount0Out, amount1Out, data);
+        if (data.length > 0) ILollySwapV2Callee(to).lollyswapV2Call(msg.sender, amount0Out, amount1Out, data);
         uint256 balance0 = IERC20(token0_).balanceOf(address(this));
         uint256 balance1 = IERC20(token1_).balanceOf(address(this));
 
         uint256 amount0In = balance0 > reserve0_ - amount0Out ? balance0 - (reserve0_ - amount0Out) : 0;
         uint256 amount1In = balance1 > reserve1_ - amount1Out ? balance1 - (reserve1_ - amount1Out) : 0;
-        require(amount0In > 0 || amount1In > 0, "TartSwapV2: INSUFFICIENT_INPUT_AMOUNT");
+        require(amount0In > 0 || amount1In > 0, "LollySwapV2: INSUFFICIENT_INPUT_AMOUNT");
 
         _validateK(balance0, balance1, amount0In, amount1In, reserve0_, reserve1_);
 
@@ -151,13 +151,13 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
     }
 
     function _mintFee(uint112 reserve0_, uint112 reserve1_) private returns (bool feeOn) {
-        address feeTo = ITartSwapV2Factory(factory).feeTo();
+        address feeTo = ILollySwapV2Factory(factory).feeTo();
         feeOn = feeTo != address(0);
         uint256 kLast_ = kLast;
         if (feeOn) {
             if (kLast_ != 0) {
-                uint256 rootK = TartSwapV2Math.sqrt(uint256(reserve0_) * reserve1_);
-                uint256 rootKLast = TartSwapV2Math.sqrt(kLast_);
+                uint256 rootK = LollySwapV2Math.sqrt(uint256(reserve0_) * reserve1_);
+                uint256 rootKLast = LollySwapV2Math.sqrt(kLast_);
                 if (rootK > rootKLast) {
                     uint256 numerator = totalSupply * (rootK - rootKLast);
                     uint256 denominator = (rootK * 5) + rootKLast;
@@ -171,7 +171,7 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
     }
 
     function _update(uint256 balance0, uint256 balance1, uint112 reserve0_, uint112 reserve1_) private {
-        require(balance0 <= type(uint112).max && balance1 <= type(uint112).max, "TartSwapV2: OVERFLOW");
+        require(balance0 <= type(uint112).max && balance1 <= type(uint112).max, "LollySwapV2: OVERFLOW");
         uint32 blockTimestamp = uint32(block.timestamp % 2 ** 32);
         // Matches Uniswap V2: the uint32 timestamp is expected to wrap roughly every 136
         // years, and the TWAP accumulators are designed to overflow. Both operations MUST
@@ -179,8 +179,8 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
         unchecked {
             uint32 timeElapsed = blockTimestamp - blockTimestampLast;
             if (timeElapsed > 0 && reserve0_ != 0 && reserve1_ != 0) {
-                price0CumulativeLast += uint256(TartSwapV2UQ112x112.encode(reserve1_).uqdiv(reserve0_)) * timeElapsed;
-                price1CumulativeLast += uint256(TartSwapV2UQ112x112.encode(reserve0_).uqdiv(reserve1_)) * timeElapsed;
+                price0CumulativeLast += uint256(LollySwapV2UQ112x112.encode(reserve1_).uqdiv(reserve0_)) * timeElapsed;
+                price1CumulativeLast += uint256(LollySwapV2UQ112x112.encode(reserve0_).uqdiv(reserve1_)) * timeElapsed;
             }
         }
         reserve0 = uint112(balance0);
@@ -205,12 +205,12 @@ contract TartSwapV2Pair is TartSwapV2ERC20 {
         uint256 balance1Adjusted = (balance1 * FEE_DENOMINATOR) - (amount1In * SWAP_FEE_BPS);
         require(
             balance0Adjusted * balance1Adjusted >= uint256(reserve0_) * reserve1_ * (FEE_DENOMINATOR ** 2),
-            "TartSwapV2: K"
+            "LollySwapV2: K"
         );
     }
 
     function _safeTransfer(address token, address to, uint256 value) private {
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(SELECTOR, to, value));
-        require(success && (data.length == 0 || abi.decode(data, (bool))), "TartSwapV2: TRANSFER_FAILED");
+        require(success && (data.length == 0 || abi.decode(data, (bool))), "LollySwapV2: TRANSFER_FAILED");
     }
 }

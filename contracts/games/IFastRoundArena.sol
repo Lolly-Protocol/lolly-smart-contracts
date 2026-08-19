@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 /// @title IFastRoundArena — integration surface for the parimutuel "Fast Games" engine
 ///
-/// @notice ONE contract type powers EVERY Tart Predict fast game. A game instance is a
+/// @notice ONE contract type powers EVERY Lolly Predict fast game. A game instance is a
 ///         "round" with 2..16 mutually-exclusive outcomes. Players stake collateral on
 ///         an outcome before {lockTime}; after {resolveTime} an off-chain keeper (the
 ///         RESOLVER) submits the single winning outcome; winners split the losers' stake

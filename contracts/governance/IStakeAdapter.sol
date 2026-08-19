@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 /// @title  IStakeAdapter
 /// @notice Uniform read-only view over a single staking source, exposing the
 ///         amount of a user's stake that counts toward on-chain voting power.
-///         Each source (CREPE staking vault now, the team's future TART vault
+///         Each source (CREPE staking vault now, the team's future LOLLY vault
 ///         later) is fronted by its own adapter so the WeeklyBuybackVote can
 ///         aggregate heterogeneous stakes behind one interface with per-source
 ///         weights.

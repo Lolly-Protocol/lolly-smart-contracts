@@ -25,7 +25,7 @@ interface IGameFeeSplitter {
 /// @title  WeeklyBuybackVote
 /// @notice A weekly, stake-weighted on-chain vote that chooses which token the
 ///         {GameFeeSplitter} buys-and-burns. Voting power is aggregated across a
-///         configurable registry of staking sources (CREPE now, TART later),
+///         configurable registry of staking sources (CREPE now, LOLLY later),
 ///         each fronted by an {IStakeAdapter} with its own weight.
 ///
 ///         TIMELINE (per 7-day epoch N):

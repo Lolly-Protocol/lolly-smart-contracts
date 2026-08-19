@@ -9,7 +9,7 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IFastRoundArena} from "./IFastRoundArena.sol";
 
-/// @title FastRoundArena — the general PARIMUTUEL multi-outcome round engine for Tart
+/// @title FastRoundArena — the general PARIMUTUEL multi-outcome round engine for Lolly
 ///        Predict "Fast Games".
 ///
 /// @notice ONE contract type, MANY games. A round has 2..16 outcomes; every fast game is
